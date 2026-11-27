@@ -3,7 +3,7 @@
 from fastapi import FastAPI, HTTPException, status
 from typing import Any
 from schema.models import ProductCreate, ProductRead, ProductStatus, ProductUpdate
-from database import products,save
+from app.sql_param import products,save
 
 app = FastAPI()
 

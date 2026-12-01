@@ -3,7 +3,9 @@
 from fastapi import FastAPI, HTTPException, status
 from typing import Any
 from schema.models import ProductCreate, ProductRead, ProductStatus, ProductUpdate
-from app.sql_param import products,save
+from database import Database
+
+db = Database()
 
 app = FastAPI()
 
@@ -12,42 +14,30 @@ app = FastAPI()
 # (it validates the output AND hides keys that are not in the schema)
 @app.get("/product", response_model=ProductRead)
 def get_product(id: int):
-    if id not in products:
+
+    product = db.get(id)
+    if not product:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Given id doesn't exist!")
-    return products[id]
+    return product
 
 
 @app.post("/product")
 def create_product(product: ProductCreate) -> dict[str, int]:
-    new_id = max(products.keys()) + 1
-    products[new_id] = {
-        "id":new_id,
-        **product.model_dump(),          # model -> dict, then unpack
-        "status": ProductStatus.active,
-    }
-    save()
+    new_id = db.create(product)
     return {"id": new_id}
 
 
 @app.patch("/product", response_model=ProductRead)
 def update_product(id: int, body: ProductUpdate):
-    if id not in products:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Given id doesn't exist!")
+  updated = db.update(id, body)
 
-    # exclude_none=True -> only fields the client really sent
-    data = body.model_dump(exclude_none=True)
-    if not data:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "No data provided to update")
+  if updated is None:
+      raise HTTPException(status.HTTP_404_NOT_FOUND, "Given id doesn't exist!")
 
-    products[id].update(data)
-    save()
-    return products[id]
+  return updated
 
 
 @app.delete("/product")
 def delete_product(id: int) -> dict[str, str]:
-    if id not in products:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Given id doesn't exist!")
-    products.pop(id)
-    save()
-    return {"detail": f"Product with id #{id} is deleted!"}
+  db.delete(id)
+  return {"detail": f"Product with id #{id} is deleted!"}

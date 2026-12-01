@@ -16,7 +16,7 @@ class Database:
         id INTEGER primary key,
         name TEXT not null,
         price REAL not null,
-        stock INTEGER not null,
+        stock INTEGER not null
         )
     ''')
     # self.conn.commit()
@@ -25,19 +25,19 @@ class Database:
     self.cursor.execute('SELECT MAX(id) FROM products')
     new_id = self.cursor.fetchone()[0]
     if new_id is None:
-      product.id = 1001
+      product_id = 1001
     else:
-      product.id = new_id + 1
+      product_id = new_id + 1
 
     self.cursor.execute('''
       INSERT INTO products(id, name, price, stock)
       VALUES(:id, :name, :price, :stock)
     ''',{
-        "id":new_id,
+        "id":product_id,
          **product.model_dump()
     })
     self.conn.commit()
-    return new_id
+    return product_id
 
   def get(self,id:int) -> dict[str, Any]:
     self.cursor.execute('SELECT * FROM products WHERE id = :id',{"id":id})
@@ -50,10 +50,19 @@ class Database:
     } if result else None
 
   def update(self,id:int,product_update: ProductCreate):
+
+    data = product_update.model_dump(exclude_none=True)
+    set_clause = ','.join(f"{key}=:{key}" for key in data)
     self.cursor.execute('''
-      UPDATE products SET name = :name, price = :price, stock = :stock WHERE id = :id
+      UPDATE products SET '''+ set_clause +''' WHERE id = :id
     ''',{
         "id":id,
-         **product_update.model_dump()
+         **data
     })
+    self.conn.commit()
+
+    return self.get(id)
+
+  def delete(self,id:int):
+    self.cursor.execute('DELETE FROM products WHERE id = :id',{"id":id})
     self.conn.commit()

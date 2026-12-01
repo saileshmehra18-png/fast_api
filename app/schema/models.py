@@ -27,16 +27,12 @@ class BaseProduct(BaseModel):
     description = "unit available in warehouse",
     gt = 0
   )
-  warehouse: int = Field(
-    description = "Warehouse Code (1-5)",
-    default_factory = random_warehouse,
-  )
 
 class ProductCreate(BaseProduct):
   pass
 
 class ProductRead(BaseProduct):
-  status:ProductStatus
+  pass
 
 class ProductUpdate(BaseModel):
   name: str |None= Field(
@@ -55,9 +51,4 @@ class ProductUpdate(BaseModel):
     default = None,
     description = "unit available in warehouse",
     gt = 0
-  )
-  warehouse: int|None = Field(
-    default = None,
-    description = "Warehouse Code (1-5)",
-    # default_factor = random_warehouse
   )

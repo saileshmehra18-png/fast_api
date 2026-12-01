@@ -1,14 +1,16 @@
 from contextlib import contextmanager
-from itertools import product
+from pathlib import Path
 import sqlite3
 from typing import Any
 from schema.models import ProductCreate
+
+DB_PATH = Path(__file__).resolve().parent / "product.db"
 
 class Database:
 
   #Initialize the database connection
   def connect_to_db(self):
-    self.conn = sqlite3.connect("product.db",check_same_thread=False)
+    self.conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     self.cursor = self.conn.cursor()
 
   def create_table(self):

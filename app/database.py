@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+from itertools import product
 import sqlite3
 from typing import Any
 from schema.models import ProductCreate
@@ -5,10 +7,9 @@ from schema.models import ProductCreate
 class Database:
 
   #Initialize the database connection
-  def __init__(self):
+  def connect_to_db(self):
     self.conn = sqlite3.connect("product.db",check_same_thread=False)
     self.cursor = self.conn.cursor()
-    self.create_table()
 
   def create_table(self):
     self.cursor.execute('''
@@ -66,3 +67,20 @@ class Database:
   def delete(self,id:int):
     self.cursor.execute('DELETE FROM products WHERE id = :id',{"id":id})
     self.conn.commit()
+
+  def close(self):
+    self.conn.close()
+
+
+@contextmanager
+def managed_db():
+  db = Database()
+  db.connect_to_db()
+  db.create_table()
+  try:
+    yield db
+  finally:
+    db.close()
+
+with managed_db() as db:
+  print(db.get(1001))

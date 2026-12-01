@@ -51,4 +51,4 @@ class ProductUpdate(BaseModel):
     default = None,
     description = "unit available in warehouse",
     gt = 0
-  )
+  ) 

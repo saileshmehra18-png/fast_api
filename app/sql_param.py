@@ -1,6 +1,8 @@
+from pathlib import Path
 import sqlite3
 
-conn = sqlite3.connect("product.db")
+DB_PATH = Path(__file__).resolve().parent / "product.db"
+conn = sqlite3.connect(DB_PATH)
 
 cursor  = conn.cursor()
 

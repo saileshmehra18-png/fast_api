@@ -1,15 +1,16 @@
-from datetime import datetime
-from sqlmodel import Enum, Field, SQLModel
+from datetime import datetime, timezone
+from enum import Enum
+from sqlmodel import Field, SQLModel
 
-class ProductCategory(str,Enum):
-  ELECTRONICS = "electronics",
-  CLOTHING = "clothing",
-  ACCESSORIES = "accessories",
-  PERIPHERALS = "peripherals"
+# class ProductCategory(str,Enum):
+#   ELECTRONICS = "electronics"
+#   CLOTHING = "clothing"
+#   ACCESSORIES = "accessories"
+#   PERIPHERALS = "peripherals"
 
 
 
-class Product(SQLModel, tble=True):
+class Product(SQLModel, table=True):
   __tablename__ = "products"
   id: int | None = Field(default=None, primary_key=True)
   name: str = Field(
@@ -27,6 +28,6 @@ class Product(SQLModel, tble=True):
     description = "unit available in warehouse",
     gt = 0
   )
-  category: ProductCategory
+  # category: ProductCategory
   created_at: datetime = Field(
-    default_factory = datetime.now)
+    default_factory=lambda: datetime.now(timezone.utc))

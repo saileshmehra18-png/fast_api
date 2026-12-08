@@ -84,5 +84,6 @@ def managed_db():
   finally:
     db.close()
 
-with managed_db() as db:
-  print(db.get(1001))
+if __name__ == "__main__":
+  with managed_db() as db:
+    print(db.get(1001))

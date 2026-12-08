@@ -1,4 +1,6 @@
 from pathlib import Path
+from typing import Annotated
+from fastapi.params import Depends
 from sqlmodel import SQLModel, Session
 from sqlalchemy import create_engine
 from .models import Product
@@ -14,3 +16,5 @@ def create_db_tables():
 def get_session():
   with Session(engine) as session:
     yield session
+
+SessionDep =  Annotated[Session,Depends(get_session)]

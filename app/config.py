@@ -19,4 +19,3 @@ class DatabaseSettings(BaseSettings):
   )
 
 settings = DatabaseSettings()
-print(settings.model_dump())

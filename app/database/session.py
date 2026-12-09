@@ -1,4 +1,3 @@
-from pathlib import Path
 from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine,async_sessionmaker
 from fastapi.params import Depends

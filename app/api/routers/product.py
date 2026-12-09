@@ -1,14 +1,16 @@
 from fastapi import APIRouter, HTTPException, status
 from database.models import Product
-from database.session import SessionDep
+from database.session import ServiceDep
 from schema.models import ProductCreate, ProductRead, ProductUpdate
 
 router = APIRouter()
 
 
 @router.get("/product", response_model=ProductRead)
-async def get_product(id: int, session: SessionDep):
-    product = await session.get(Product, id)
+async def get_product(id: int, service: ServiceDep):
+
+    product = await service.get(id)
+
     if not product:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, "Given id doesn't exist!"
@@ -18,40 +20,37 @@ async def get_product(id: int, session: SessionDep):
 
 @router.post("/product")
 async def create_product(
-    product: ProductCreate, session: SessionDep
+  product: ProductCreate, service: ServiceDep
 ) -> ProductRead:
-    new_product = Product(**product.model_dump())
-    session.add(new_product)
-    await session.commit()
-    await session.refresh(new_product)
-    return new_product
+  return await service.add(product)
 
 
 @router.patch("/product", response_model=ProductRead)
 async def update_product(
-    id: int, body: ProductUpdate, session: SessionDep
+  id: int, body: ProductUpdate, service: ServiceDep
 ) -> ProductRead:
-    update = body.model_dump(exclude_none=True)
-    product = await session.get(Product, id)
+  update = body.model_dump(exclude_none=True)
 
-    if product is None:
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND, "Given id doesn't exist!"
-        )
+  if not update:
+    raise HTTPException(
+      status.HTTP_404_NOT_FOUND, "Given id doesn't exist!"
+    )
 
-    product.sqlmodel_update(update)
-    await session.commit()
-    await session.refresh(product)
-    return product
+  product = await service.update(id,update)
+  if product is None:
+    raise HTTPException(
+      status_code=404,
+      detail= "Product dosen't exist with this id"
+    )
+  return product
 
 
 @router.delete("/product")
-async def delete_product(id: int, session: SessionDep) -> dict[str, str]:
-    product = await session.get(Product, id)
-    if product is None:
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND, "Given id doesn't exist!"
-        )
-    await session.delete(product)
-    await session.commit()
-    return {"detail": f"Product with id #{id} is deleted!"}
+async def delete_product(id: int, service: ServiceDep) -> dict[str, str]:
+
+  if not await service.delete(id):
+    raise HTTPException(
+        status.HTTP_404_NOT_FOUND, "Given id doesn't exist!"
+    )
+
+  return {"detail": f"Product with id #{id} is deleted!"}

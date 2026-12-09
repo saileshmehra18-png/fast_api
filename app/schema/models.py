@@ -32,7 +32,7 @@ class ProductCreate(BaseProduct):
   pass
 
 class ProductRead(BaseProduct):
-  pass
+  id:int
 
 class ProductUpdate(BaseModel):
   name: str |None= Field(
@@ -51,4 +51,4 @@ class ProductUpdate(BaseModel):
     default = None,
     description = "unit available in warehouse",
     gt = 0
-  ) 
+  )

@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from enum import Enum
+from pydantic import EmailStr
 from sqlmodel import Field, SQLModel
 
 # class ProductCategory(str,Enum):
@@ -31,3 +32,10 @@ class Product(SQLModel, table=True):
   # category: ProductCategory
   created_at: datetime = Field(
     default_factory=lambda: datetime.now(timezone.utc))
+
+
+class Seller(SQLModel, table=True):
+  id: int = Field(default=None,primary_key=True)
+  name: str
+  email: EmailStr
+  password_hash : str

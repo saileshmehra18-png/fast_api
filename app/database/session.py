@@ -22,10 +22,3 @@ async def get_session():
   async with async_session() as session:
     yield session
 
-
-SessionDep =  Annotated[AsyncSession, Depends(get_session)]
-
-async def get_product_service(session:SessionDep):
-  return ProductService(session)
-
-ServiceDep =  Annotated[ProductService,Depends(get_product_service)]

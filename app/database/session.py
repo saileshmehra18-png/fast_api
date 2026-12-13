@@ -1,8 +1,5 @@
-from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine,async_sessionmaker
-from fastapi.params import Depends
 from sqlmodel import SQLModel
-from services.product import ProductService
 from config import settings
 
 
@@ -21,4 +18,3 @@ async def create_db_tables():
 async def get_session():
   async with async_session() as session:
     yield session
-

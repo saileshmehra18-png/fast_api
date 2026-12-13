@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from .routers import seller,product
+from api.routers import seller,product
 
 router = APIRouter()
 

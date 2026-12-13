@@ -2,7 +2,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import sqlite3
 from typing import Any
-from schema.models import ProductCreate
+from app.schema.product import ProductCreate
 
 DB_PATH = Path(__file__).resolve().parent / "product.db"
 

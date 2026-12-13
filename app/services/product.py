@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from schema.models import ProductCreate
+from schema.product import ProductCreate
 from database.models import Product
 
 class ProductService:

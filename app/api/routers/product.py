@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 from database.models import Product
-from api.dependencies import ServiceDep
-from schema.models import ProductCreate, ProductRead, ProductUpdate
+from api.dependencies import ProductDep
+from schema.product import ProductCreate, ProductRead, ProductUpdate
 
 
 
@@ -9,7 +9,7 @@ router = APIRouter(prefix='/product',tags=['product'])
 
 
 @router.get("/", response_model=ProductRead)
-async def get_product(id: int, service: ServiceDep):
+async def get_product(id: int, service: ProductDep):
 
     product = await service.get(id)
 
@@ -22,14 +22,14 @@ async def get_product(id: int, service: ServiceDep):
 
 @router.post("/")
 async def create_product(
-  product: ProductCreate, service: ServiceDep
+  product: ProductCreate, service: ProductDep
 ) -> ProductRead:
   return await service.add(product)
 
 
 @router.patch("/", response_model=ProductRead)
 async def update_product(
-  id: int, body: ProductUpdate, service: ServiceDep
+  id: int, body: ProductUpdate, service: ProductDep
 ) -> ProductRead:
   update = body.model_dump(exclude_none=True)
 
@@ -48,7 +48,7 @@ async def update_product(
 
 
 @router.delete("/")
-async def delete_product(id: int, service: ServiceDep) -> dict[str, str]:
+async def delete_product(id: int, service: ProductDep) -> dict[str, str]:
 
   if not await service.delete(id):
     raise HTTPException(

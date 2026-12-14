@@ -1,10 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine,async_sessionmaker
 from sqlmodel import SQLModel
-from config import settings
+from config import db_settings
 
 
 # step 1: create database engine asynchronously
-engine = create_async_engine(settings.POSTGRES_URL, echo=True)
+engine = create_async_engine(db_settings.POSTGRES_URL, echo=True)
 
 #3. create session asynchronously
 async_session = async_sessionmaker(bind=engine,class_=AsyncSession,expire_on_commit=False)

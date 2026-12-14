@@ -13,6 +13,7 @@ class DatabaseSettings(BaseSettings):
   POSTGRES_SERVER: str
   POSTGRES_PORT: str
   POSTGRES_DB: str
+  REDIS_URL: str
 
   @property
   def POSTGRES_URL(self) -> str:

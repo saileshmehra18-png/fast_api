@@ -2,6 +2,7 @@ from typing import Annotated
 from fastapi import HTTPException,status
 from fastapi.params import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
+from database.redis import is_jti_blacklisted
 from database.models import Seller
 from utils import decode_access_token
 from services.seller import SellerService
@@ -16,10 +17,11 @@ async def get_product_service(session:SessionDep):
   return ProductService(session)
 
 #Acess token data
-def get_access_token(token: Annotated[str,Depends(oauth2_scheme)]
+async def get_access_token(token: Annotated[str,Depends(oauth2_scheme)]
 ):
   data = decode_access_token(token)
-  if data is None:
+  
+  if data is None or await is_jti_blacklisted(data["jti"]):
     raise HTTPException(
       status_code=status.HTTP_401_UNAUTHORIZED,
       detail="invalid access token"

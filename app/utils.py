@@ -6,7 +6,7 @@ import jwt
 
 
 
-def generate_access_token(data : dict ,expiry: timedelta = timedelta(seconds=60)):
+def generate_access_token(data : dict ,expiry: timedelta = timedelta(days=1)):
   return jwt.encode(
         payload={
           **data,

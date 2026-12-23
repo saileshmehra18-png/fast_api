@@ -1,22 +1,24 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from schema.product import ProductCreate
-from database.models import Product
+from database.models import Product, Seller
+from uuid import UUID
+
 
 class ProductService:
   def __init__(self, session: AsyncSession):
     self.session = session
 
-  async def get(self,id:int) -> Product | None:
+  async def get(self,id:UUID) -> Product | None:
     return await self.session.get(Product,id)
 
-  async def add(self,product_create:ProductCreate) -> Product:
-    new_product = Product(**product_create.model_dump())
+  async def add(self,product_create:ProductCreate,seller:Seller) -> Product:
+    new_product = Product(**product_create.model_dump(),seller_id=seller.id)
     self.session.add(new_product)
     await self.session.commit()
     await self.session.refresh(new_product)
     return new_product
 
-  async def update(self,id:int , product_update:dict)->Product|None:
+  async def update(self,id:UUID , product_update:dict)->Product|None:
     product = await self.session.get(Product, id)
 
     if product is None:
@@ -27,7 +29,7 @@ class ProductService:
     await self.session.refresh(product)
     return product
 
-  async def delete(self,id:int)->bool:
+  async def delete(self,id:UUID)->bool:
     product = await self.session.get(Product,id)
 
     if product is None:

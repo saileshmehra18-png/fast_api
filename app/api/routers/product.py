@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, status
+from uuid import UUID
 from database.models import Product
 from api.dependencies import ProductDep, SellerDep
 from schema.product import ProductCreate, ProductRead, ProductUpdate
@@ -10,7 +11,7 @@ router = APIRouter(prefix='/product',tags=['product'])
 
 @router.get("/", response_model=ProductRead)
 async def get_product(
-   id: int, service: ProductDep, _:SellerDep):
+   id: UUID, service: ProductDep, _:SellerDep):
 
     product = await service.get(id)
 
@@ -25,9 +26,9 @@ async def get_product(
 async def create_product(
   product: ProductCreate,
   service: ProductDep,
-  _:SellerDep
+  seller:SellerDep
 ) -> ProductRead:
-  return await service.add(product)
+  return await service.add(product,seller)
 
 
 @router.patch("/", response_model=ProductRead)

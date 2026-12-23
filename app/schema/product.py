@@ -1,7 +1,8 @@
 from enum import Enum
 import random
 from pydantic import BaseModel,Field
-
+from uuid import UUID
+from database.models import Seller
 
 def random_warehouse() -> int:
   return random.randint(1,5)
@@ -32,7 +33,8 @@ class ProductCreate(BaseProduct):
   pass
 
 class ProductRead(BaseProduct):
-  id:int
+  id:UUID
+  seller:Seller
 
 class ProductUpdate(BaseModel):
   name: str |None= Field(

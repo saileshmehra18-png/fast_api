@@ -59,5 +59,5 @@ class Seller(SQLModel, table=True):
   name: str
   email: EmailStr
   password_hash : str
-
+  address: str
   product: List[Product]  = Relationship(back_populates="seller")

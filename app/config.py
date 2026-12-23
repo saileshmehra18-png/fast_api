@@ -1,8 +1,10 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 _base_config = SettingsConfigDict(
-    env_file="../.env",
+    env_file=BASE_DIR / ".env",
     env_ignore_empty=True,
     extra="ignore",
   )
